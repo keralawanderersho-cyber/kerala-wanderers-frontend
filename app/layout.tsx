@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -23,11 +20,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" className={jakarta.variable}>
+      <body>
+            <div className="h-screen w-full overflow-hidden flex items-center justify-center lg:bg-gray-900">
+              <div
+                className="relative h-screen w-full 
+                            lg:h-[700px] lg:w-[400px] 
+                            lg:rounded-3xl lg:shadow-2xl overflow-hidden bg-background"
+              >
         {children}
+        </div>
+        </div>
       </body>
     </html>
   );

@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* --- 1. BACKGROUND COLORS --- */
+  /* Usage: bg-background, bg-surface, bg-input */
+  --color-background: #111214;
+  --color-surface: #151922;
+  --color-input: #2d2f33;
+
+  /* --- 2. TEXT COLORS --- */
+  /* Usage: text-primary, text-secondary, text-muted */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #9ea0a5;
+  --color-text-muted: #9ca3af; /* placeholder */
+
+  /* --- 3. BORDERS --- */
+  /* Usage: border-DEFAULT, border-focus */
+  --color-border: #2d3342;
+  --color-border-focus: #3b82f6;
+
+  /* --- 4. BRAND / ACTION --- */
+  /* Usage: bg-brand, text-brand */
+  --color-brand: #2a70ea;
+  --color-brand-hover: #1d4ed8;
+
+  /* --- 5. STATUS --- */
+  --color-success: #10b981;
+  --color-error: #ef4444;
+  --color-error-bg: #451a1a;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    color: var(--color-text-primary);
+    font-family: var(--font-jakarta);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Thin black scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: black;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #222;
+}
+
+/* Firefox support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: black transparent;
 }
