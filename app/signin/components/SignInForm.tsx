@@ -1,4 +1,3 @@
-// app/signin/SignInForm.tsx
 "use client";
 
 import { useState } from "react";
@@ -20,8 +19,6 @@ export default function SignInForm() {
       alert("Please fill all fields");
       return;
     }
-
-    // Example navigation after sign in
     router.push("/dashboard");
   };
 

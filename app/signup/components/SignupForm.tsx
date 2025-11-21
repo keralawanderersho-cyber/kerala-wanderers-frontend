@@ -4,36 +4,30 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signUpSchema, SignUpFormData } from "../../../lib/schemas/auth";
 
 export default function SignUpForm() {
   const router = useRouter();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignUpFormData>({
+    resolver: zodResolver(signUpSchema),
+  });
 
-    // Example validation
-    if (!email || !password || password !== confirmPassword) {
-      alert("Please fill all fields correctly");
-      return;
-    }
-
-    try {
-      // Navigate to OTP verification
-      router.push("/otp?type=verify");
-    } catch (error) {
-      console.error("Network error:", error);
-      alert("Something went wrong. Try again later.");
-    }
+  const onSubmit = (data: SignUpFormData) => {
+    console.log("Form Data:", data);
+    router.push("/otp?type=verify");
   };
-
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
+    <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
       {/* Email */}
       <div>
         <label htmlFor="email" className="text-text-primary text-sm opacity-80">
@@ -42,24 +36,28 @@ export default function SignUpForm() {
         <input
           type="email"
           id="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          {...register("email")}
           className="block w-full mt-2 bg-input text-text-primary placeholder-text-muted rounded-2xl px-5 py-3 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
           placeholder="Enter your email or phone"
         />
+        {errors.email && (
+          <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+        )}
       </div>
 
       {/* Password */}
       <div>
-        <label htmlFor="password" className="text-text-primary text-sm opacity-80">
+        <label
+          htmlFor="password"
+          className="text-text-primary text-sm opacity-80"
+        >
           Password
         </label>
         <div className="relative mt-2">
           <input
             type={showPassword ? "text" : "password"}
             id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            {...register("password")}
             className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-5 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand"
             placeholder="Enter your password"
           />
@@ -75,19 +73,24 @@ export default function SignUpForm() {
             />
           )}
         </div>
+        {errors.password && (
+          <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+        )}
       </div>
 
       {/* Confirm Password */}
       <div>
-        <label htmlFor="confirm" className="text-text-primary text-sm opacity-80">
+        <label
+          htmlFor="confirm"
+          className="text-text-primary text-sm opacity-80"
+        >
           Confirm Password
         </label>
         <div className="relative mt-2">
           <input
             type={showConfirm ? "text" : "password"}
             id="confirm"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            {...register("confirmPassword")}
             className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-5 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand"
             placeholder="Confirm your password"
           />
@@ -103,6 +106,11 @@ export default function SignUpForm() {
             />
           )}
         </div>
+        {errors.confirmPassword && (
+          <p className="text-red-500 text-sm mt-1">
+            {errors.confirmPassword.message}
+          </p>
+        )}
       </div>
 
       {/* Submit */}
