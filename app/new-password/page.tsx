@@ -19,7 +19,6 @@ export default function NewPasswordPage() {
           Enter your new password
         </p>
 
-        {/* Client Component (form) */}
         <NewPasswordForm />
       </div>
     </>

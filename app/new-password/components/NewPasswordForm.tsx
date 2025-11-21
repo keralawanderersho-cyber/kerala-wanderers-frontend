@@ -2,33 +2,29 @@
 
 import { ArrowRight, EyeIcon } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { resetPasswordSchema, ResetPasswordFormData } from "@/lib/schemas/auth";
 
 export default function NewPasswordForm() {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ResetPasswordFormData>({
+    resolver: zodResolver(resetPasswordSchema),
+  });
 
-    if (!password || !confirm) {
-      alert("Please fill in both fields.");
-      return;
-    }
-
-    if (password !== confirm) {
-      alert("Passwords do not match.");
-      return;
-    }
-
+  const onSubmit = (data: ResetPasswordFormData) => {
     alert("Password reset successful!");
+    console.log(data);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5">
-
+    <form onSubmit={handleSubmit(onSubmit)} className="mt-5">
       {/* Password */}
       <div>
         <label
@@ -42,8 +38,7 @@ export default function NewPasswordForm() {
           <input
             id="password"
             type={showPassword ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            {...register("password")}
             className="w-full h-12 px-4 pr-12 bg-input text-text-primary placeholder-text-muted 
                        rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-brand 
                        border-2 border-transparent transition-all duration-200"
@@ -59,6 +54,10 @@ export default function NewPasswordForm() {
             <EyeIcon className="h-5 w-5" />
           </button>
         </div>
+
+        {errors.password && (
+          <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+        )}
       </div>
 
       {/* Confirm Password */}
@@ -74,8 +73,7 @@ export default function NewPasswordForm() {
           <input
             id="confirm-password"
             type={showConfirm ? "text" : "password"}
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
+            {...register("confirmPassword")}
             className="w-full h-12 px-4 pr-12 bg-input text-text-primary placeholder-text-muted 
                        rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-brand 
                        border-2 border-transparent transition-all duration-200"
@@ -91,6 +89,12 @@ export default function NewPasswordForm() {
             <EyeIcon className="h-5 w-5" />
           </button>
         </div>
+
+        {errors.confirmPassword && (
+          <p className="text-red-500 text-sm mt-1">
+            {errors.confirmPassword.message}
+          </p>
+        )}
       </div>
 
       {/* Submit */}
