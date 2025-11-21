@@ -2,7 +2,16 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import OtpInput from "./components/OtpInput";
 
-export default function OtpPage() {
+interface OtpPageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function OtpPage({ searchParams }: OtpPageProps) {
+  const resolvedSearchParams = await searchParams;
+
+  const actionType = resolvedSearchParams?.actionType ?? "";
+
+  console.log(actionType);
 
   return (
     <>
@@ -15,15 +24,28 @@ export default function OtpPage() {
 
       <div className="flex flex-col p-6 grow">
         <h1 className="text-text-primary text-3xl font-bold mt-8">
-          Verify Account
-          </h1>
+          {actionType === "verify"
+            ? "Verify Account"
+            : actionType === "reset"
+            ? "Reset Password"
+            : ""}
+        </h1>
         <p className="text-text-secondary text-sm mt-2">
-          Please verify your account by entering the
-          <br />
-          OTP sent to you.
+          {actionType === "verify" ? (
+            <>
+              {" "}
+              Please verify your account by entering the
+              <br />
+              OTP sent to you.
+            </>
+          ) : actionType === "reset" ? (
+            "Please share OTP to change your password"
+          ) : (
+            ""
+          )}
         </p>
-
-        {/* Client Component here */}
+        
+        {/* Otp Input */}
         <OtpInput />
 
         <div className="flex flex-col items-center mt-6 text-sm text-text-secondary">

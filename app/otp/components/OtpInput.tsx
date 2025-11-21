@@ -8,6 +8,9 @@ export default function OtpInput() {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const isOtpComplete = otp.every((digit) => digit !== "");
+
+
   useEffect(() => {
     inputRefs.current[0]?.focus();
   }, []);
@@ -71,6 +74,7 @@ export default function OtpInput() {
       <button
         type="button"
         onClick={handleSubmit}
+        disabled={!isOtpComplete} 
         className="w-full bg-brand hover:bg-brand-hover hover:cursor-pointer
           text-primary py-3 mt-8 rounded-2xl 
           font-medium flex items-center justify-center gap-2
