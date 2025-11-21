@@ -36,6 +36,7 @@ export default function SelectRolePage() {
     },
   ];
 
+
   return (
     <>
       <div className="pt-8 px-6 flex items-center">
@@ -48,36 +49,44 @@ export default function SelectRolePage() {
 
       <div className="flex flex-col px-6 grow overflow-y-auto">
         {" "}
-        <h1 className="text-text-primary text-3xl font-bold mt-10">Select Role</h1>
-        <p className="text-text-secondary text-sm mt-2">Please Select your role</p>
+        <h1 className="text-text-primary text-3xl font-bold mt-10">
+          Select Role
+        </h1>
+        <p className="text-text-secondary text-sm mt-2">
+          Please Select your role
+        </p>
         <div className="mt-8 space-y-4">
           {" "}
           {roles.map((role, index) => (
-            <button
-              key={index}
-              className="w-full flex items-center hover:cursor-pointer p-4 bg-[#39434F99] rounded-xl transition 
-                           hover:bg-gray-700 focus:outline-none border border-[#606873]"
-            >
-              <div
-                className="shrink-0 w-12 h-12 rounded-lg flex items-center justify-center mr-4"
-                style={{ backgroundColor: role.bgColor }}
-              >
-                <Image
-                  src={role.icon}
-                  alt={role.title}
-                  width={28}
-                  height={28}
-                  className="h-6 w-6"
-                />
-              </div>
+<Link
+  key={index}
+  href={`/signup?role=${encodeURIComponent(role.title.toLowerCase())}`}
+  className="block"
+>
+  <div
+    className="w-full flex items-center hover:cursor-pointer p-4 bg-[#39434F99] rounded-xl 
+               transition hover:bg-gray-700 border border-[#606873]"
+  >
+    <div
+      className="shrink-0 w-12 h-12 rounded-lg flex items-center justify-center mr-4"
+      style={{ backgroundColor: role.bgColor }}
+    >
+      <Image
+        src={role.icon}
+        alt={role.title}
+        width={28}
+        height={28}
+        className="h-6 w-6"
+      />
+    </div>
 
-              <div className="text-left">
-                <h2 className="text-text-primary text-lg font-semibold">
-                  {role.title}
-                </h2>
-                <p className="text-text-secondary text-sm">{role.description}</p>
-              </div>
-            </button>
+    <div className="text-left">
+      <h2 className="text-text-primary text-lg font-semibold">{role.title}</h2>
+      <p className="text-text-secondary text-sm">{role.description}</p>
+    </div>
+  </div>
+</Link>
+
           ))}
         </div>
       </div>
