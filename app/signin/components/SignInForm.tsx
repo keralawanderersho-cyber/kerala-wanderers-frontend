@@ -4,55 +4,66 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signInSchema, SignInFormData } from "@/lib/schemas/auth";
 
 export default function SignInForm() {
   const router = useRouter();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignInFormData>({
+    resolver: zodResolver(signInSchema),
+  });
 
-    if (!email || !password) {
-      alert("Please fill all fields");
-      return;
-    }
+  const onSubmit = (data: SignInFormData) => {
+    console.log("Form Data:", data);
     router.push("/dashboard");
   };
 
   return (
     <>
-      <form className="space-y-5" onSubmit={handleSubmit}>
+      <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
         {/* Email / Phone */}
         <div>
-          <label htmlFor="email" className="text-text-primary text-sm opacity-80">
+          <label
+            htmlFor="email"
+            className="text-text-primary text-sm opacity-80"
+          >
             Email / Phone
           </label>
           <div className="mt-2">
             <input
               type="email"
               id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...register("email")}
               className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
               placeholder="Enter your email or phone"
             />
           </div>
+          {errors.email && (
+            <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+          )}
         </div>
 
         {/* Password */}
         <div>
-          <label htmlFor="password" className="text-text-primary text-sm opacity-80">
+          <label
+            htmlFor="password"
+            className="text-text-primary text-sm opacity-80"
+          >
             Password
           </label>
           <div className="relative mt-2">
             <input
               type={showPassword ? "text" : "password"}
               id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              {...register("password")}
               className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
               placeholder="Enter your password"
             />
@@ -68,6 +79,11 @@ export default function SignInForm() {
               />
             )}
           </div>
+          {errors.password && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.password.message}
+            </p>
+          )}
         </div>
 
         {/* Submit Button */}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import OtpInput from "./components/OtpInput";
 
-export default function VerifyAccountPage() {
+export default function OtpPage() {
 
   return (
     <>

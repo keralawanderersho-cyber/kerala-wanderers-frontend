@@ -58,7 +58,7 @@ export default function SignUpForm() {
             type={showPassword ? "text" : "password"}
             id="password"
             {...register("password")}
-            className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-5 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand"
+              className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
             placeholder="Enter your password"
           />
           {showPassword ? (
@@ -91,7 +91,7 @@ export default function SignUpForm() {
             type={showConfirm ? "text" : "password"}
             id="confirm"
             {...register("confirmPassword")}
-            className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-5 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand"
+              className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
             placeholder="Confirm your password"
           />
           {showConfirm ? (
