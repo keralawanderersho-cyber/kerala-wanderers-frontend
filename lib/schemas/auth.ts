@@ -10,22 +10,23 @@ const emailFieldSchema = z
   });
 
 const passwordFieldSchema = z
-    .string()
-    .min(6, "Password must be at least 6 characters")
-    .regex(passwordRegex, "Password must include uppercase, lowercase, and a number")
+  .string()
+  .min(6, "Password must be at least 6 characters")
+  .regex(
+    passwordRegex,
+    "Password must include uppercase, lowercase, and a number"
+  );
 
-const confirmPasswordFieldSchema = z 
-    .string()
-    .min(6, "Confirm password is required")
-    
-
+const confirmPasswordFieldSchema = z
+  .string()
+  .min(6, "Confirm password is required");
 
 //----------- Signup form schema -------------
 export const signUpSchema = z
   .object({
     email: emailFieldSchema,
     password: passwordFieldSchema,
-    confirmPassword: confirmPasswordFieldSchema
+    confirmPassword: confirmPasswordFieldSchema,
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -35,7 +36,6 @@ export const signUpSchema = z
 // Type inference for useForm
 export type SignUpFormData = z.infer<typeof signUpSchema>;
 
-
 //----------- Signin form schema -------------
 export const signInSchema = z.object({
   email: emailFieldSchema,
@@ -43,3 +43,10 @@ export const signInSchema = z.object({
 });
 
 export type SignInFormData = z.infer<typeof signInSchema>;
+
+//----------------- Forgot password schema -----------
+export const forgotPasswordSchema = z.object({
+  email: emailFieldSchema,
+});
+
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
