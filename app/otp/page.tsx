@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import OtpInput from "./components/OtpInput";
+import BackButton from "@/components/BackButton";
 
 interface OtpPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -15,12 +16,7 @@ export default async function OtpPage({ searchParams }: OtpPageProps) {
 
   return (
     <>
-      <div className="pt-8 px-6 flex items-center">
-        <Link href="#" className="text-text-primary opacity-80">
-          <ArrowLeft className="h-6 w-6" />
-        </Link>
-        <div className="h-7 w-px bg-text-primary opacity-40 mx-3"></div>
-      </div>
+    <BackButton />
 
       <div className="flex flex-col p-6 grow">
         <h1 className="text-text-primary text-3xl font-bold mt-8">

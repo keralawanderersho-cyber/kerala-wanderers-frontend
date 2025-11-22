@@ -1,36 +1,46 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { ApiError } from "@/lib/errors/ApiError";
 
-// Example: Sign Up Server Action
+const BASE_URL = process.env.BASE_URL;
+
 export async function signUpUser(data: {
   email: string;
   password: string;
   confirmPassword: string;
+  role: string;
 }) {
-  // Call your Next.js backend endpoint or directly use DB logic
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/signup`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-
-  if (!res.ok) {
-    const errorData = await res.json();
-    throw new Error(errorData.message || "Signup failed");
+  if (!data.role) {
+    throw new Error("User role is required");
   }
 
-  const user = await res.json();
+  const payload = {
+    identifier: data.email,
+    password: data.password,
+    role: data.role,
+  };
 
-  // Optionally set cookies here if needed
-  // cookies().set("token", user.token);
+  const res = await fetch(`${BASE_URL}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 
-  return user;
+  const json = await res.json();
+
+  if (!res.ok) {
+    throw new ApiError(res.status, json.message);
+  }
+
+  return json;
 }
 
-// Example: Sign In Server Action
-export async function signInUser(data: { emailOrPhone: string; password: string }) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/signin`, {
+// Sign In Server Action
+export async function signInUser(data: {
+  emailOrPhone: string;
+  password: string;
+}) {
+  const res = await fetch(`${BASE_URL}/signin`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),

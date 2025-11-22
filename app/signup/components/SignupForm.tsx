@@ -7,12 +7,16 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, SignUpFormData } from "../../../lib/schemas/auth";
+import { signUpUser } from "@/app/actions/authActions";
+import { Loader2 } from "lucide-react";
+import { ApiError } from "@/lib/errors/ApiError";
 
-export default function SignUpForm() {
+export default function SignUpForm({ role }: { role: string }) {
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -22,10 +26,24 @@ export default function SignUpForm() {
     resolver: zodResolver(signUpSchema),
   });
 
-  const onSubmit = (data: SignUpFormData) => {
-    console.log("Form Data:", data);
-    router.push("/otp?type=verify");
+  const onSubmit = async (data: SignUpFormData) => {
+    setLoading(true);
+    try {
+      await signUpUser({
+        ...data,
+        role: role,
+      });
+      router.push("/otp?type=verify");
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        console.log(err.message, err.status);
+      } else {
+        console.log("Signup failed");
+      }
+    }
+    setLoading(false);
   };
+
   return (
     <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
       {/* Email */}
@@ -58,7 +76,7 @@ export default function SignUpForm() {
             type={showPassword ? "text" : "password"}
             id="password"
             {...register("password")}
-              className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
+            className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
             placeholder="Enter your password"
           />
           {showPassword ? (
@@ -91,7 +109,7 @@ export default function SignUpForm() {
             type={showConfirm ? "text" : "password"}
             id="confirm"
             {...register("confirmPassword")}
-              className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
+            className="w-full bg-input text-text-primary placeholder-text-muted rounded-2xl px-6 py-3 pr-14 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand transition"
             placeholder="Confirm your password"
           />
           {showConfirm ? (
@@ -116,10 +134,23 @@ export default function SignUpForm() {
       {/* Submit */}
       <button
         type="submit"
-        className="w-full bg-brand hover:bg-brand-hover text-text-primary py-3 rounded-2xl mt-6 hover:cursor-pointer font-medium flex items-center justify-center gap-2 transition"
+        disabled={loading}
+        className={`w-full bg-brand text-text-primary py-3 rounded-2xl mt-6 font-medium flex items-center justify-center gap-2 transition
+    ${
+      loading
+        ? "opacity-70 cursor-not-allowed"
+        : "hover:bg-brand-hover cursor-pointer"
+    }
+  `}
       >
-        Sign Up
-        <ArrowRight className="h-5 w-5" />
+        {loading ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <>
+            Sign Up
+            <ArrowRight className="h-5 w-5" />
+          </>
+        )}
       </button>
 
       <p className="text-center text-text-secondary text-sm mt-5">

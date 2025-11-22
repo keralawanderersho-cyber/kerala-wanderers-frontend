@@ -50,3 +50,16 @@ export const forgotPasswordSchema = z.object({
 });
 
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+
+//------------------Reset password schema----------------
+export const resetPasswordSchema = z
+  .object({
+    password: passwordFieldSchema,
+    confirmPassword: confirmPasswordFieldSchema,
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"]
+  });
+
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
