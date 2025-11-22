@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/errors/ApiError";
 
 const BASE_URL = process.env.BASE_URL;
 
+//Signup server action
 export async function signUpUser(data: {
   email: string;
   password: string;
@@ -35,26 +36,28 @@ export async function signUpUser(data: {
   return json;
 }
 
-// Sign In Server Action
-export async function signInUser(data: {
-  emailOrPhone: string;
-  password: string;
-}) {
-  const res = await fetch(`${BASE_URL}/signin`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-
-  if (!res.ok) {
-    const errorData = await res.json();
-    throw new Error(errorData.message || "Signin failed");
+// Verify email server action
+export async function verifyEmailOtp(data: { email: string; otp: string }) {
+  if (!data.email || !data.otp) {
+    throw new Error("Email and OTP are required");
   }
 
-  const user = await res.json();
+  const payload = {
+    email: data.email,
+    otp: data.otp,
+  };
 
-  // Optionally set cookies
-  // cookies().set("token", user.token);
+  const res = await fetch(`${BASE_URL}/auth/verify-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 
-  return user;
+  const json = await res.json();
+
+  if (!res.ok) {
+    throw new ApiError(res.status, json.message);
+  }
+
+  return json; 
 }

@@ -1,15 +1,18 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { verifyEmailOtp } from "@/app/actions/authActions";
+import { ApiError } from "@/lib/errors/ApiError";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 
-export default function OtpInput() {
+export default function OtpInput({ email }: { email: string }) {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const isOtpComplete = otp.every((digit) => digit !== "");
+  const [loading, setLoading] = useState(false);
 
+  const isOtpComplete = otp.every((digit) => digit !== "");
 
   useEffect(() => {
     inputRefs.current[0]?.focus();
@@ -38,9 +41,27 @@ export default function OtpInput() {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const finalOtp = otp.join("");
-    alert("Your OTP is: " + finalOtp);
+
+    setLoading(true);
+    try {
+      await verifyEmailOtp({
+        email,
+        otp: finalOtp,
+      });
+
+      // router.push("/signin?verified=true");
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        console.log(err.message, err.status);
+      } else {
+        console.log("Signup failed");
+      }
+    } finally {
+      setLoading(false);
+    }
+
   };
 
   return (
@@ -74,14 +95,23 @@ export default function OtpInput() {
       <button
         type="button"
         onClick={handleSubmit}
-        disabled={!isOtpComplete} 
-        className="w-full bg-brand hover:bg-brand-hover hover:cursor-pointer
-          text-primary py-3 mt-8 rounded-2xl 
-          font-medium flex items-center justify-center gap-2
-          transition"
+        disabled={loading || !isOtpComplete}
+        className={`w-full bg-brand text-text-primary py-3 rounded-2xl mt-6 font-medium flex items-center justify-center gap-2 transition
+    ${
+      loading
+        ? "opacity-70 cursor-not-allowed"
+        : "hover:bg-brand-hover cursor-pointer"
+    }
+  `}
       >
-        Confirm
-        <ArrowRight className="h-5 w-5" />
+        {loading ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <>
+            Confirm
+            <ArrowRight className="h-5 w-5" />
+          </>
+        )}
       </button>
     </>
   );

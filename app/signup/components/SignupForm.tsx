@@ -33,7 +33,7 @@ export default function SignUpForm({ role }: { role: string }) {
         ...data,
         role: role,
       });
-      router.push("/otp?type=verify");
+      router.push(`/otp?type=verify&email=${data.email}`);
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         console.log(err.message, err.status);

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import OtpInput from "./components/OtpInput";
 import BackButton from "@/components/BackButton";
 
@@ -12,11 +11,11 @@ export default async function OtpPage({ searchParams }: OtpPageProps) {
 
   const actionType = resolvedSearchParams?.actionType ?? "";
 
-  console.log(actionType);
+  const email = resolvedSearchParams?.email ?? "";
 
   return (
     <>
-    <BackButton />
+      <BackButton />
 
       <div className="flex flex-col p-6 grow">
         <h1 className="text-text-primary text-3xl font-bold mt-8">
@@ -40,9 +39,9 @@ export default async function OtpPage({ searchParams }: OtpPageProps) {
             ""
           )}
         </p>
-        
+
         {/* Otp Input */}
-        <OtpInput />
+        <OtpInput email={email as string} />
 
         <div className="flex flex-col items-center mt-6 text-sm text-text-secondary">
           <p>
