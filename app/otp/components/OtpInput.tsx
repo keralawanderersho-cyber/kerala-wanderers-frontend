@@ -1,9 +1,9 @@
 "use client";
 
 import { verifyEmailOtp } from "@/app/actions/authActions";
-import { ApiError } from "@/lib/errors/ApiError";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
+import { toast } from "sonner";
 
 export default function OtpInput({ email }: { email: string }) {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
@@ -46,22 +46,24 @@ export default function OtpInput({ email }: { email: string }) {
 
     setLoading(true);
     try {
-      await verifyEmailOtp({
+      const result = await verifyEmailOtp({
         email,
         otp: finalOtp,
       });
 
+      if(result.success){
+        toast.success("otp verified successfully")
+      }else{
+        toast.error(result.message)
+      }
+
       // router.push("/signin?verified=true");
     } catch (err: unknown) {
-      if (err instanceof ApiError) {
-        console.log(err.message, err.status);
-      } else {
-        console.log("Signup failed");
-      }
+      console.error("Unexpected error:", err);
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
-
   };
 
   return (

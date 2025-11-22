@@ -1,6 +1,6 @@
 import Link from "next/link";
 import OtpInput from "./components/OtpInput";
-import BackButton from "@/components/BackButton";
+import BackButton from "@/components/ui/BackButton";
 
 interface OtpPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

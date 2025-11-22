@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, SignUpFormData } from "../../../lib/schemas/auth";
 import { signUpUser } from "@/app/actions/authActions";
 import { Loader2 } from "lucide-react";
-import { ApiError } from "@/lib/errors/ApiError";
+import { toast } from "sonner";
 
 export default function SignUpForm({ role }: { role: string }) {
   const router = useRouter();
@@ -29,19 +29,23 @@ export default function SignUpForm({ role }: { role: string }) {
   const onSubmit = async (data: SignUpFormData) => {
     setLoading(true);
     try {
-      await signUpUser({
+      const result = await signUpUser({
         ...data,
         role: role,
       });
-      router.push(`/otp?type=verify&email=${data.email}`);
-    } catch (err: unknown) {
-      if (err instanceof ApiError) {
-        console.log(err.message, err.status);
-      } else {
-        console.log("Signup failed");
+
+      if(result.success){
+        router.push(`/otp?type=verify&email=${data.email}`);
+      }else{
+        toast.error(result.message)
       }
+
+    } catch (err: unknown) {
+      console.error("Unexpected error:", err);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
