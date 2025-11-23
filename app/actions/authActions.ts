@@ -1,5 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
+
+
 const BASE_URL = process.env.BASE_URL;
 
 //Signup server action
@@ -27,6 +30,8 @@ export async function signUpUser(data: {
     });
 
     const json = await res.json();
+
+    console.log(json, "gaaaaaaaaaaaaaa")
 
     if (!res.ok) {
       return {
@@ -61,7 +66,6 @@ export async function verifyEmailOtp(data: { email: string; otp: string }) {
     });
 
     const json = await res.json();
-    console.log(res.status, json, res.ok);
 
     if (!res.ok) {
       return {
@@ -74,6 +78,63 @@ export async function verifyEmailOtp(data: { email: string; otp: string }) {
     return json;
   } catch (error) {
     console.error("Verification error:", error);
+    return {
+      success: false,
+      message: "Network error. Please check your connection and try again.",
+    };
+  }
+}
+
+export async function signInUser(data: {
+  email: string;
+  password: string;
+}) {
+  try {
+    const payload = {
+      identifier: data.email,
+      password: data.password,
+    };
+
+    const res = await fetch(`${BASE_URL}/auth/login`, {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const json = await res.json();
+
+    console.log(json, "this is singin data")
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: json.message || "Invalid credentials. Please try again.",
+        status: res.status,
+      };
+    }
+
+    // Store token in HTTP-only cookie (more secure)
+    const cookieStore = await cookies();
+    cookieStore.set("accessToken", json.data.accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+      path: "/",
+    });
+
+    return {
+      success: true,
+      data: {
+        user: json.data.user,
+        profileCompleted: json.data.profileCompleted,
+      },
+    };
+  } catch (error) {
+    console.error("Sign in error:", error);
     return {
       success: false,
       message: "Network error. Please check your connection and try again.",

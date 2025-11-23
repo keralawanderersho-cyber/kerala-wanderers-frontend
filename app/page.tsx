@@ -5,7 +5,6 @@ import Link from "next/link";
 export default function Home() {
   return (
     <>
-      {/* Background Image */}
       <div className="absolute inset-0">
         <Image
           src="/football-bg.jpg"

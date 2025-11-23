@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema, SignInFormData } from "@/lib/schemas/auth";
+import { signInUser } from "@/app/actions/authActions";
+import { toast } from "sonner";
 
 export default function SignInForm() {
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const {
     register,
@@ -21,9 +24,24 @@ export default function SignInForm() {
     resolver: zodResolver(signInSchema),
   });
 
-  const onSubmit = (data: SignInFormData) => {
-    console.log("Form Data:", data);
-    router.push("/dashboard");
+  const onSubmit = async (data: SignInFormData) => {
+    setLoading(true);
+    try {
+      const result = await signInUser({
+        ...data,
+      });
+
+      if (result.success) {
+        router.replace(`/registration`);
+      } else {
+        toast.error(result.message);
+      }
+    } catch (err: unknown) {
+      console.error("Unexpected error:", err);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -89,10 +107,23 @@ export default function SignInForm() {
         {/* Submit Button */}
         <button
           type="submit"
-          className="mt-6 w-full bg-brand hover:bg-brand-hover text-text-primary hover:cursor-pointer py-3 rounded-2xl font-medium flex items-center justify-center gap-2"
+          disabled={loading}
+          className={`w-full bg-brand text-text-primary py-3 rounded-2xl mt-6 font-medium flex items-center justify-center gap-2 transition
+    ${
+      loading
+        ? "opacity-70 cursor-not-allowed"
+        : "hover:bg-brand-hover cursor-pointer"
+    }
+  `}
         >
-          Sign In
-          <ArrowRight className="h-5 w-5" />
+          {loading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <>
+              Sign in
+              <ArrowRight className="h-5 w-5" />
+            </>
+          )}
         </button>
       </form>
 
