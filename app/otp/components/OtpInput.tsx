@@ -4,11 +4,14 @@ import { verifyEmailOtp } from "@/app/actions/authActions";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { toast } from "sonner";
+import VerifiedModal from "./VerifiedModal";
 
 export default function OtpInput({ email }: { email: string }) {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const [verified, setVerified] = useState(true);
 
   const [loading, setLoading] = useState(false);
 
@@ -115,6 +118,14 @@ export default function OtpInput({ email }: { email: string }) {
           </>
         )}
       </button>
+            <VerifiedModal
+        open={verified}
+        onClose={() => setVerified(false)}
+        onGetStarted={() => {
+          // Navigate to dashboard or login
+          console.log("Get Started clicked");
+        }}
+      />
     </>
   );
 }
