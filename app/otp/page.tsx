@@ -1,6 +1,6 @@
-import Link from "next/link";
 import OtpInput from "./components/OtpInput";
 import BackButton from "@/components/ui/BackButton";
+import ResendOtp from "./components/ResendOtp";
 
 interface OtpPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -41,19 +41,9 @@ export default async function OtpPage({ searchParams }: OtpPageProps) {
         </p>
 
         {/* Otp Input */}
-        <OtpInput email={email as string} />
+        <OtpInput email={email as string} actionType={actionType as string} />
 
-        <div className="flex flex-col items-center mt-6 text-sm text-text-secondary">
-          <p>
-            Didn&apos;t receive code?{" "}
-            <Link
-              href="/resend-otp"
-              className="text-brand underline hover:text-brand-hover font-medium"
-            >
-              Resend OTP
-            </Link>
-          </p>
-        </div>
+        <ResendOtp identifier={email as string} type={actionType==="reset" ? "reset" : actionType==="verify" ? "register" : ""}/>
       </div>
     </>
   );

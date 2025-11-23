@@ -1,12 +1,18 @@
 "use client";
 
-import { ArrowRight, EyeIcon } from "lucide-react";
+import { ArrowRight, EyeIcon, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { resetPasswordSchema, ResetPasswordFormData } from "@/lib/schemas/auth";
+import { resetPassword } from "@/app/actions/authActions";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
-export default function NewPasswordForm() {
+export default function NewPasswordForm({ token }: { token: string }) {
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -18,9 +24,25 @@ export default function NewPasswordForm() {
     resolver: zodResolver(resetPasswordSchema),
   });
 
-  const onSubmit = (data: ResetPasswordFormData) => {
-    alert("Password reset successful!");
-    console.log(data);
+  const onSubmit = async (data: ResetPasswordFormData) => {
+    setLoading(true);
+    try {
+      const result = await resetPassword({
+        newPassword: data.password,
+        token,
+      });
+
+      if (result.success) {
+        router.replace(`/signin`);
+      } else {
+        toast.error(result.message);
+      }
+    } catch (err: unknown) {
+      console.error("Unexpected error:", err);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -98,15 +120,26 @@ export default function NewPasswordForm() {
       </div>
 
       {/* Submit */}
-      <button
-        type="submit"
-        className="w-full bg-brand hover:bg-brand-hover hover:cursor-pointer
-                   text-text-primary py-3 mt-8 rounded-2xl font-medium flex 
-                   items-center justify-center gap-2 transition"
-      >
-        Confirm
-        <ArrowRight className="h-5 w-5" />
-      </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className={`w-full bg-brand text-text-primary py-3 rounded-2xl mt-6 font-medium flex items-center justify-center gap-2 transition
+    ${
+      loading
+        ? "opacity-70 cursor-not-allowed"
+        : "hover:bg-brand-hover cursor-pointer"
+    }
+  `}
+        >
+          {loading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <>
+              Confirm
+              <ArrowRight className="h-5 w-5" />
+            </>
+          )}
+        </button>
     </form>
   );
 }

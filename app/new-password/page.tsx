@@ -2,7 +2,14 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import NewPasswordForm from "./components/NewPasswordForm";
 
-export default function NewPasswordPage() {
+interface OtpPageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function NewPasswordPage({ searchParams }: OtpPageProps) {
+  const resolvedSearchParams = await searchParams;
+
+  const token = resolvedSearchParams?.token ?? "";
   return (
     <>
       <div className="pt-8 px-6 flex items-center">
@@ -14,12 +21,14 @@ export default function NewPasswordPage() {
       </div>
 
       <div className="flex flex-col p-6 grow">
-        <h1 className="text-text-primary text-3xl font-bold mt-8">New Password</h1>
+        <h1 className="text-text-primary text-3xl font-bold mt-8">
+          New Password
+        </h1>
         <p className="text-text-secondary text-sm mt-2">
           Enter your new password
         </p>
 
-        <NewPasswordForm />
+        <NewPasswordForm token={token as string}/>
       </div>
     </>
   );

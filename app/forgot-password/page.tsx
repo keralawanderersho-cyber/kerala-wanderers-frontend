@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
               href="/signup"
               className="text-brand underline hover:text-brand-hover font-medium"
             >
-              Sign Up.
+              Sign Up
             </Link>
           </p>
         </div>

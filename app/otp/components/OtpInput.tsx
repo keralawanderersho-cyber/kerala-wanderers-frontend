@@ -1,12 +1,21 @@
 "use client";
 
-import { verifyEmailOtp } from "@/app/actions/authActions";
+import { verifyEmailOtp, verifyUserForPasswordReset } from "@/app/actions/authActions";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { toast } from "sonner";
 import VerifiedModal from "./VerifiedModal";
+import { useRouter } from "next/navigation";
 
-export default function OtpInput({ email }: { email: string }) {
+
+export default function OtpInput({
+  email,
+  actionType,
+}: {
+  email: string;
+  actionType: string;
+}) {
+  const router = useRouter()
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -49,15 +58,30 @@ export default function OtpInput({ email }: { email: string }) {
 
     setLoading(true);
     try {
-      const result = await verifyEmailOtp({
-        email,
-        otp: finalOtp,
-      });
+      if (actionType === "verify") {
+        const result = await verifyEmailOtp({
+          email,
+          otp: finalOtp,
+        });
 
-      if(result.success){
-        toast.success("otp verified successfully")
-      }else{
-        toast.error(result.message)
+        if (result.success) {
+          toast.success("otp verified successfully");
+        } else {
+          toast.error(result.message);
+        }
+      } else if (actionType === "reset") {
+        const result = await verifyUserForPasswordReset({
+          identifier: email,
+          otp: finalOtp,
+        });
+
+        if (result.success && result.token) {
+          router.push(`/new-password?token=${result.token}`);
+        } else {
+          toast.error(result.message);
+        }
+      } else {
+        return;
       }
 
       // router.push("/signin?verified=true");
@@ -118,7 +142,7 @@ export default function OtpInput({ email }: { email: string }) {
           </>
         )}
       </button>
-            <VerifiedModal
+      <VerifiedModal
         open={verified}
         onClose={() => setVerified(false)}
         onGetStarted={() => {

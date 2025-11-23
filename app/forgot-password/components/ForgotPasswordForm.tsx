@@ -1,14 +1,21 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   forgotPasswordSchema,
   ForgotPasswordFormData,
 } from "@/lib/schemas/auth";
+import { useState } from "react";
+import { forgotPassword } from "@/app/actions/authActions";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function ForgotPasswordForm() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -20,9 +27,22 @@ export default function ForgotPasswordForm() {
     },
   });
 
-  const onSubmit = (data: ForgotPasswordFormData) => {
-    alert("OTP sent to: " + data.email);
-    // call your API here
+  const onSubmit = async (data: ForgotPasswordFormData) => {
+    setLoading(true);
+    try {
+      const result = await forgotPassword(data.email);
+
+      if (result.success) {
+        router.push(`/otp?actionType=verify&email=${data?.email}`);
+      } else {
+        toast.error(result.message);
+      }
+    } catch (err: unknown) {
+      console.error("Unexpected error:", err);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -46,7 +66,7 @@ export default function ForgotPasswordForm() {
         <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
       )}
 
-      <button
+      {/* <button
         type="submit"
         className="w-full bg-brand hover:bg-brand-hover hover:cursor-pointer
           text-primary py-3 mt-7 rounded-2xl 
@@ -55,6 +75,26 @@ export default function ForgotPasswordForm() {
       >
         Confirm
         <ArrowRight className="h-5 w-5" />
+      </button> */}
+      <button
+        type="submit"
+        disabled={loading}
+        className={`w-full bg-brand text-text-primary py-3 rounded-2xl mt-6 font-medium flex items-center justify-center gap-2 transition
+    ${
+      loading
+        ? "opacity-70 cursor-not-allowed"
+        : "hover:bg-brand-hover cursor-pointer"
+    }
+  `}
+      >
+        {loading ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <>
+            Confirm
+            <ArrowRight className="h-5 w-5" />
+          </>
+        )}
       </button>
     </form>
   );

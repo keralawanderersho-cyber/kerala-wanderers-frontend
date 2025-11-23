@@ -85,6 +85,7 @@ export async function verifyEmailOtp(data: { email: string; otp: string }) {
   }
 }
 
+// Signin server action
 export async function signInUser(data: {
   email: string;
   password: string;
@@ -138,6 +139,166 @@ export async function signInUser(data: {
     return {
       success: false,
       message: "Network error. Please check your connection and try again.",
+    };
+  }
+}
+
+// Forgot pw server action
+export async function forgotPassword(identifier: string) {
+  try {
+    const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ identifier }),
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: json.message || "Something went wrong!",
+        status: res.status,
+      };
+    }
+
+    return {
+      success: true,
+      message: json.message,
+    };
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    return {
+      success: false,
+      message: "Server error. Try again later.",
+      status: 500,
+    };
+  }
+}
+
+// otp for pw reset server actions
+export async function verifyUserForPasswordReset(data: {
+  identifier: string;
+  otp: string;
+}) {
+  try {
+    const res = await fetch(`${BASE_URL}/auth/verify-user`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        identifier: data.identifier,
+        otp: data.otp,
+      }),
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: json.message || "Verification failed",
+        status: res.status,
+      };
+    }
+
+    return {
+      success: json.success,
+      message: json.message,
+      token: json.token,
+    };
+  } catch (error) {
+    console.error("Verify user error:", error);
+    return {
+      success: false,
+      message: "Server error. Try again later.",
+      status: 500,
+    };
+  }
+}
+
+
+export async function resetPassword(data: {
+  token: string;
+  newPassword: string;
+}) {
+  try {
+    const res = await fetch(`${BASE_URL}/auth/reset-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        token: data.token,
+        newPassword: data.newPassword,
+      }),
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: json.message || "Failed to reset password",
+        status: res.status,
+      };
+    }
+
+    return {
+      success: json.success,
+      message: json.message,
+    };
+  } catch (error) {
+    console.error("Reset password error:", error);
+    return {
+      success: false,
+      message: "Server error. Try again later.",
+      status: 500,
+    };
+  }
+}
+
+
+export async function resendOtp(data: { identifier: string; type: string }) {
+  try {
+    const res = await fetch(`${BASE_URL}/auth/resend-otp`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        identifier: data.identifier,
+        type: data.type,
+      }),
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: json.message || "Unable to resend OTP",
+        status: res.status,
+      };
+    }
+
+    return {
+      success: json.success,
+      message: json.message,
+    };
+  } catch (error) {
+    console.error("Resend OTP error:", error);
+    return {
+      success: false,
+      message: "Server error. Try again later.",
+      status: 500,
     };
   }
 }
