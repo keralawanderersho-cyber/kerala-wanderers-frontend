@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
           <p>
             Don&apos;t have an account?{" "}
             <Link
-              href="/signup"
+              href="/role"
               className="text-brand underline hover:text-brand-hover font-medium"
             >
               Sign Up

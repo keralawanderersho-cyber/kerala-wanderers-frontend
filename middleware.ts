@@ -8,7 +8,7 @@ export function middleware(request: NextRequest) {
   const accessToken = request.cookies.get("accessToken")?.value;
   const { pathname } = request.nextUrl;
 
-  const publicPages = ["/", "/signin", "/signup", "/onboarding", "/role"];
+  const publicPages = ["/", "/signin", "/signup", "/onboarding", "/role", "/forgot-password", "/new-password", "/otp"];
   const protectedPages = ["/registration"];
   const ROLE_ACCESS = {
     player: ["/registration"],
@@ -78,5 +78,8 @@ export const config = {
     "/onboarding", 
     "/role",
     "/registration",
+    "/forgot-password",
+    "/new-password", 
+    "/otp"
   ],
 };
