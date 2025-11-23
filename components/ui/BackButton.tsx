@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-const BackButton = () => {
+const BackButton = ({ heading }: { heading?: string }) => {
   const router = useRouter();
 
   return (
@@ -15,6 +15,7 @@ const BackButton = () => {
         <ArrowLeft className="h-6 w-6" />
       </button>
       <div className="h-7 w-px bg-text-primary opacity-40 mx-3"></div>
+      {heading && <h1>Complete Profile</h1>}
     </div>
   );
 };
