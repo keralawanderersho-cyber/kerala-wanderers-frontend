@@ -1,22 +1,82 @@
-// middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { jwtDecode } from "jwt-decode";
 
-export function middleware(req: NextRequest) {
-  const pathname = req.nextUrl.pathname;
+type UserRole = "player" | "coach" | "club";
 
-  // Example: redirect /test to /signin
-  if (pathname === "/test") {
-    const url = req.nextUrl.clone();
-    url.pathname = "/signin"; // redirect destination
-    return NextResponse.redirect(url);
+export function middleware(request: NextRequest) {
+  const accessToken = request.cookies.get("accessToken")?.value;
+  const { pathname } = request.nextUrl;
+
+  const publicPages = ["/", "/signin", "/signup", "/onboarding", "/role"];
+  const protectedPages = ["/registration"];
+  const ROLE_ACCESS = {
+    player: ["/registration"],
+    coach: ["/registration"],
+    club: ["/registration"],
+  };
+
+  // ------------ 1. PUBLIC PAGES ------------
+  if (publicPages.includes(pathname)) {
+    // If logged-in user tries to access a public page like /signin → redirect to registration
+    if (accessToken) {
+      return NextResponse.redirect(new URL("/registration", request.url));
+    }
+    return NextResponse.next();
   }
 
-  // Otherwise, let the request continue
+  // ------------ 2. PROTECTED PAGES REQUIRE TOKEN ------------
+  const isProtected = protectedPages.some((route) =>
+    pathname.startsWith(route)
+  );
+
+  if (isProtected && !accessToken) {
+    return NextResponse.redirect(new URL("/signin", request.url));
+  }
+
+  // 3. If token exists, decode it so we can forward the role
+  if (accessToken) {
+    let decoded: any = null;
+
+    try {
+      decoded = jwtDecode(accessToken);
+    } catch (err) {
+      console.error("Invalid Token");
+      return NextResponse.redirect(new URL("/signin", request.url));
+    }
+
+    const userRole = decoded?.role as UserRole | undefined;
+
+    // ------------ 4. ROLE-BASED ACCESS CHECK ------------
+    let allowedRoutes: string[] = [];
+
+    if (userRole && ROLE_ACCESS[userRole]) {
+      allowedRoutes = ROLE_ACCESS[userRole];
+    }
+
+    const isAllowed = allowedRoutes.some((route) => pathname.startsWith(route));
+
+    if (!isAllowed) {
+      // User is authenticated but not allowed → block or redirect
+      return NextResponse.redirect(new URL("/registration", request.url));
+    }
+
+    // ------------ 5. FORWARD ROLE TO PAGE ------------
+    const response = NextResponse.next();
+    response.headers.set("x-user-role", userRole ?? "");
+    return response;
+  }
+
   return NextResponse.next();
 }
 
-// Apply middleware only to /test route for testing
 export const config = {
-  matcher: ["/test"],
+  matcher: [
+    "/",
+    "/signin",
+    "/signup",
+    "/onboarding", 
+    "/role",
+    "/registration",
+  ],
 };
