@@ -9,9 +9,10 @@ interface OtpPageProps {
 export default async function OtpPage({ searchParams }: OtpPageProps) {
   const resolvedSearchParams = await searchParams;
 
-  const actionType = resolvedSearchParams?.actionType ?? "";
+  const actionType = resolvedSearchParams?.type ?? "";
 
   const email = resolvedSearchParams?.email ?? "";
+
 
   return (
     <>

@@ -32,6 +32,8 @@ export default function ForgotPasswordForm() {
     try {
       const result = await forgotPassword(data.email);
 
+      console.log(result, "Forgot pw otp")
+
       if (result.success) {
         router.push(`/otp?actionType=verify&email=${data?.email}`);
       } else {

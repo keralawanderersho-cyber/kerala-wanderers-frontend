@@ -34,7 +34,7 @@ export default function SignUpForm({ role }: { role: string }) {
         role: role,
       });
 
-      console.log(result, "dhhhh")
+      console.log(result, "Signup Response")
 
       if(result.success){
         router.push(`/otp?type=verify&email=${data.email}`);

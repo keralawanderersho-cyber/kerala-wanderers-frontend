@@ -59,6 +59,8 @@ export async function verifyEmailOtp(data: { email: string; otp: string }) {
       otp: data.otp,
     };
 
+    console.log(payload, "checking otp")
+
     const res = await fetch(`${BASE_URL}/auth/verify-email`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

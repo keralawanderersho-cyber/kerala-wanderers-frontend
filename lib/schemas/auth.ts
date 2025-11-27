@@ -21,6 +21,7 @@ const confirmPasswordFieldSchema = z
   .string()
   .min(6, "Confirm password is required");
 
+
 //----------- Signup form schema -------------
 export const signUpSchema = z
   .object({
@@ -36,7 +37,7 @@ export const signUpSchema = z
 // Type inference for useForm
 export type SignUpFormData = z.infer<typeof signUpSchema>;
 
-//----------- Signin form schema -------------
+//----------- Signin form schema ----------------------
 export const signInSchema = z.object({
   email: emailFieldSchema,
   password: z.string().min(1, "Password is required"),
@@ -44,7 +45,7 @@ export const signInSchema = z.object({
 
 export type SignInFormData = z.infer<typeof signInSchema>;
 
-//----------------- Forgot password schema -----------
+//----------------- Forgot password schema -------------
 export const forgotPasswordSchema = z.object({
   email: emailFieldSchema,
 });

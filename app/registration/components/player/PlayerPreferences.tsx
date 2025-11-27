@@ -2,81 +2,152 @@
 
 import BackButton from "@/components/ui/BackButton";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useDispatch, useSelector } from "react-redux";
+import { savePreferenceData } from "@/store/slices/player/playerSlice";
+import { RootState } from "@/store/store";
+import { PlayerPreferencesFormInput } from "@/lib/schemas/profile";
+import { playerPreferencesSchema } from "@/lib/schemas/profile";
 
-export default function PlayerPreferences() {
-  const [positions, setPositions] = useState({
-    defender: true,
-    goalkeeper: false,
-    midfielder: true,
-    forward: true,
-  });
+type PlayerPreferencesProps = {
+  onNext: () => void;
+};
 
-  const togglePosition = (key: string) => {
-    setPositions((prev) => ({ ...prev, [key]: !prev[key as keyof typeof prev] }));
+const normalizeFootDominance = (
+  value: string | undefined
+): "left" | "right" | "both" => {
+  if (value === "left" || value === "right" || value === "both") return value;
+  return "left"; // default fallback
+};
+
+export default function PlayerPreferences({ onNext }: PlayerPreferencesProps) {
+  const dispatch = useDispatch();
+
+  const storedPreferences = useSelector(
+    (state: RootState) => state.player.preferenceData
+  );
+
+  const defaultValues: PlayerPreferencesFormInput = {
+    positions: storedPreferences?.positions || {
+      defender: false,
+      goalkeeper: false,
+      midfielder: false,
+      forward: false,
+    },
+    footDominance: normalizeFootDominance(storedPreferences?.footDominance),
   };
 
-  return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
-      {/* Header */}
-      <div>
-        <BackButton heading="Register Player" />
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<PlayerPreferencesFormInput>({
+    resolver: zodResolver(playerPreferencesSchema),
+    defaultValues,
+  });
 
+  const onSubmit = (data: PlayerPreferencesFormInput) => {
+    dispatch(savePreferenceData(data));
+    onNext();
+  };
+
+  const positionsList = [
+    { key: "defender", label: "Defender" },
+    { key: "goalkeeper", label: "Goalkeeper" },
+    { key: "midfielder", label: "Midfielder" },
+    { key: "forward", label: "Forward" },
+  ] as const;
+
+  return (
+    <div className="min-h-screen relative bg-background text-white flex flex-col">
+      <div>
+        <BackButton heading="Register Player" backPath="/registration?step=registration"/>
         <div className="flex mt-5">
           <div className="w-full h-0.5 bg-linear-to-l from-[#726C6C] to-transparent" />
           <div className="w-full h-0.5 bg-linear-to-r from-[#726C6C] to-transparent" />
         </div>
       </div>
 
-      {/* Content */}
-      <div className="flex flex-col p-6 pb-32 overflow-y-auto">
-        {/* <h2 className="font-semibold text-lg mb-4">Player Preferences</h2> */}
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1">
+        <div className="flex flex-col p-6 overflow-y-auto pb-24">
+          {/* Positions */}
+          <div className="flex flex-col space-y-3">
+            <p className="text-sm text-gray-300">Preferred Playing Position</p>
 
-        {/* Preferred Playing Position */}
-        <div className="flex flex-col space-y-3">
-          <p className="text-sm text-gray-300">Preferred Playing Position</p>
-
-          {[
-            { key: "defender", label: "Defender" },
-            { key: "goalkeeper", label: "Goalkeeper" },
-            { key: "midfielder", label: "Midfielder" },
-            { key: "forward", label: "Forward" },
-          ].map((item) => (
-            <label key={item.key} className="flex items-center space-x-3">
-              <input
-                type="checkbox"
-                checked={positions[item.key as keyof typeof positions]}
-                onChange={() => togglePosition(item.key)}
-                className="h-4 w-4 rounded-md accent-blue-500"
+            {positionsList.map((item) => (
+              <Controller
+                key={item.key}
+                name={`positions.${item.key}`}
+                control={control}
+                render={({ field }) => (
+                  <label className="flex items-center space-x-3">
+                    <input
+                      type="checkbox"
+                      checked={field.value}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                      className="h-4 w-4 rounded-md accent-blue-500"
+                    />
+                    <span className="text-sm text-white">{item.label}</span>
+                  </label>
+                )}
               />
-              <span className="text-sm text-white">{item.label}</span>
-            </label>
-          ))}
-        </div>
+            ))}
 
-        {/* Foot Dominance */}
-        <div className="flex flex-col mt-6 space-y-2">
-          <label className="text-sm text-gray-300">Foot Dominance</label>
+            {errors.positions && (
+              <p className="text-red-400 text-xs mt-1">
+                {errors.positions.message}
+              </p>
+            )}
+          </div>
 
-          <div className="relative">
-            <select className="w-full rounded-xl bg-[#1A1A1A] border border-[#333] px-4 py-4 text-sm text-white appearance-none focus:outline-none">
-              <option>Select</option>
-              <option>Left</option>
-              <option>Right</option>
-              <option>Both</option>
-            </select>
+          {/* Foot Dominance */}
+          <div className="flex flex-col space-y-1 mt-6">
+            <label className="text-text-primary text-sm">Foot Dominance</label>
+            <Controller
+              name="footDominance"
+              control={control}
+              render={({ field }) => (
+                <div className="relative">
+                  <select
+                    {...field}
+                    className="
+                      block w-full mt-2
+                      bg-input text-text-primary placeholder-text-muted
+                      rounded-2xl px-5 py-3
+                      border-2 border-transparent
+                      focus:outline-none focus:ring-2 focus:ring-brand
+                      transition
+                      appearance-none
+                    "
+                  >
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                    <option value="both">Both</option>
+                  </select>
 
-            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary pointer-events-none" />
+                </div>
+              )}
+            />
+            {errors.footDominance && (
+              <p className="text-red-400 text-xs mt-1">
+                {errors.footDominance.message}
+              </p>
+            )}
           </div>
         </div>
-      </div>
 
-      {/* Bottom Button */}
-      <div className="px-6 pb-8">
-        <button className="w-full bg-[#1E6BFF] text-white py-4 rounded-xl text-center text-base font-semibold">
-          Send invite
-        </button>
-      </div>
+        {/* Submit Button */}
+        <div className="px-6 pb-2 absolute w-full bottom-0 lg:pb-12">
+          <button
+            type="submit"
+            className="w-full bg-brand text-text-primary py-3 rounded-2xl hover:cursor-pointer mt-3 font-medium flex items-center justify-center gap-2 transition hover:opacity-90"
+          >
+            Next
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

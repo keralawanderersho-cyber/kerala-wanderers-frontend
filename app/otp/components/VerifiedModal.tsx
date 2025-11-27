@@ -20,7 +20,6 @@ export default function VerifiedModal({
       {/* Background Overlay */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-none"
-        onClick={onClose}
       />
 
       <div className="relative z-50 w-[80%] max-w-sm rounded-3xl border border-[#393C43] bg-surface p-8 text-center shadow-xl">
@@ -37,7 +36,7 @@ export default function VerifiedModal({
         </p>
 
         <button
-          onClick={onGetStarted}
+          onClick={() => {onGetStarted(); onClose();}}
           className="w-full rounded-2xl bg-blue-600 py-3 text-white font-medium hover:bg-blue-700 transition"
         >
           Get Started

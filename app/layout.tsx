@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SonnerProvider } from "@/components/ui/sonner-provider";
-
+import ReduxProvider from "@/store/Provider";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -23,16 +23,18 @@ export default function RootLayout({
   return (
     <html lang="en" className={jakarta.variable}>
       <body>
-        <div className="h-screen w-full overflow-hidden flex items-center justify-center lg:bg-gray-900">
-          <div
-            className="relative h-screen w-full 
+        <ReduxProvider>
+          <div className="h-screen w-full overflow-hidden flex items-center justify-center lg:bg-gray-900">
+            <div
+              className="relative h-screen w-full 
                             lg:h-[700px] lg:w-[400px] 
                             lg:rounded-3xl lg:shadow-2xl overflow-hidden bg-background"
-          >
-            {children}
+            >
+              {children}
+            </div>
           </div>
-        </div>
-        <SonnerProvider /> 
+          <SonnerProvider />
+        </ReduxProvider>
       </body>
     </html>
   );

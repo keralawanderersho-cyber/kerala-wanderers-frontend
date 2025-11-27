@@ -33,7 +33,7 @@ export default function SelectRolePage() {
       bgColor: "#F2E5FF",
       title: "Talent Search",
       description: "Scout rising stars with ease!",
-    },
+    }
   ];
 
 

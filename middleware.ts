@@ -9,11 +9,11 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const publicPages = ["/", "/signin", "/signup", "/onboarding", "/role", "/forgot-password", "/new-password", "/otp"];
-  const protectedPages = ["/registration"];
+  const protectedPages = ["/registration", "/home"];
   const ROLE_ACCESS = {
-    player: ["/registration"],
-    coach: ["/registration"],
-    club: ["/registration"],
+    player: ["/registration", "/home"],
+    coach: ["/registration", "/home"],
+    club: ["/registration", "/home"],
   };
 
   // ------------ 1. PUBLIC PAGES ------------
@@ -80,6 +80,7 @@ export const config = {
     "/registration",
     "/forgot-password",
     "/new-password", 
-    "/otp"
+    "/otp",
+    "/home"
   ],
 };

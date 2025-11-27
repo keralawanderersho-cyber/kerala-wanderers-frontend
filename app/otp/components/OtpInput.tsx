@@ -15,12 +15,13 @@ export default function OtpInput({
   email: string;
   actionType: string;
 }) {
+  console.log(email, actionType, "dadada")
   const router = useRouter()
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const [verified, setVerified] = useState(true);
+  const [verified, setVerified] = useState(false);
 
   const [loading, setLoading] = useState(false);
 
@@ -63,9 +64,11 @@ export default function OtpInput({
           email,
           otp: finalOtp,
         });
+        console.log(result)
 
         if (result.success) {
-          toast.success("otp verified successfully");
+          setVerified(true)
+          setOtp(["", "", "", ""])
         } else {
           toast.error(result.message);
         }
@@ -146,8 +149,7 @@ export default function OtpInput({
         open={verified}
         onClose={() => setVerified(false)}
         onGetStarted={() => {
-          // Navigate to dashboard or login
-          console.log("Get Started clicked");
+          router.push("/signin");
         }}
       />
     </>

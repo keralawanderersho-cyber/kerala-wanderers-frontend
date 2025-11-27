@@ -10,8 +10,6 @@ export default async function SignUpPage({ searchParams }: SignupPageProps) {
   const resolvedSearchParams = await searchParams;
 
   const role = resolvedSearchParams?.role ?? "";
-
-  console.log(role);
   return (
     <>
       {/* Background Image */}

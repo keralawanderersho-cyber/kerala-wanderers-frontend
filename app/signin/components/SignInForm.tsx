@@ -31,8 +31,14 @@ export default function SignInForm() {
         ...data,
       });
 
+      console.log(result, "Signin Response")
+
       if (result.success) {
+        if(result.data?.profileCompleted){
+          router.replace("/home")
+        }else{
         router.replace(`/registration`);
+        }
       } else {
         toast.error(result.message);
       }
