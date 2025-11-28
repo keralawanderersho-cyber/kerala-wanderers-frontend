@@ -10,6 +10,7 @@ import ClubRegistration from "./ClubRegistration";
 import ClubAddress from "./ClubAddress";
 import ClubUpload from "./ClubUpload";
 import ClubConsent from "./ClubConsent";
+import ClubUnderVerification from "./ClubUnderVerification";
 
 export default function Club() {
   const searchParams = useSearchParams();
@@ -55,6 +56,8 @@ export default function Club() {
       {step === "upload" && <ClubUpload onNext={() => goTo("consent")} />}
 
       {step === "consent" && <ClubConsent />}
+
+      {step === "review" && <ClubUnderVerification />}
     </div>
   );
 }

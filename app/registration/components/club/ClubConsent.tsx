@@ -5,8 +5,10 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { createClubProfile } from "@/app/actions/profileActions";
+import { useRouter } from "next/navigation";
 
 export default function ClubConsent() {
+  const router = useRouter()
   const [form, setForm] = useState({
     confirmDetails: false,
     agreeTerms: false,
@@ -39,10 +41,10 @@ export default function ClubConsent() {
         facilities: upload.facilities,
       });
 
-      console.log("PLAYER CREATED:", res);
+      console.log("Club CREATED:", res);
 
       // navigate if needed
-      // router.push("/dashboard");
+      router.push(`/registration?step=review`, { scroll: false });
     } catch (error) {
       console.error(error);
       alert("Something went wrong!");

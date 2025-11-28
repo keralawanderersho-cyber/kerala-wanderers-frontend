@@ -45,18 +45,20 @@ const ClubAddress = ({ onNext }: ClubRegistrationProps) => {
     console.log("Validated Data:", data);
 
     // Check required file
-    if (!uploadedFile) {
+    if (!uploadedFileName) {
       setUploadedFileError("This field is required");
       return;
     }
 
     try {
       // 1. Upload file to backend
+      if(uploadedFile){
       const uploadedResponse = await uploadProfileImage(
-        uploadedFile,
+        uploadedFile as File,
         "addressProof"
       );
       console.log("Uploaded:", uploadedResponse);
+    }
 
       // 2. Save to Redux (store filename or URL returned by backend)
       dispatch(

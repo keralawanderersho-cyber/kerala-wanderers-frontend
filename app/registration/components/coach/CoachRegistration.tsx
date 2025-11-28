@@ -1,102 +1,145 @@
 "use client";
-
 import BackButton from "@/components/ui/BackButton";
-import { ChevronDown, Calendar } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  CoachRegistrationInput,
+  coachRegistrationSchema,
+} from "@/lib/schemas/profile";
+import { useDispatch, useSelector } from "react-redux";
+import { saveRegistrationData } from "@/store/slices/coach/coachSlice";
+import { RootState } from "@/store/store";
+import { useEffect } from "react";
 
 type CoachRegistrationProps = {
   onNext: () => void;
 };
 
 export default function CoachRegistration({ onNext }: CoachRegistrationProps) {
+  const dispatch = useDispatch();
+  const registrationData = useSelector(
+    (state: RootState) => state.coach.registrationData
+  );
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<CoachRegistrationInput>({
+    resolver: zodResolver(coachRegistrationSchema),
+    defaultValues: registrationData || {
+      fullName: "",
+      dob: "",
+      gender: "",
+    },
+  });
+
+  useEffect(() => {
+    if (registrationData) {
+      reset(registrationData);
+    }
+  }, [registrationData, reset]);
+
+  const onSubmit = (data: CoachRegistrationInput) => {
+    dispatch(saveRegistrationData(data)); // save to redux
+    onNext(); // move to next page
+  };
+
   return (
-    <div className="min-h-screen bg-[#0F0F0F] text-white flex flex-col">
-      {/* Top Section */}
-      <div className="px-5 pt-6">
+    <div className="min-h-screen bg-background text-white flex flex-col">
+      {/* ---- Top Back Button + Divider ---- */}
+      <div>
         <BackButton heading="Create Profile" />
 
-        <h2 className="text-xl font-semibold mt-6">Coach Registration</h2>
-
-        {/* Divider */}
-        <div className="flex mt-4">
+        <div className="flex mt-5">
           <div className="w-full h-0.5 bg-linear-to-l from-[#726C6C] to-transparent" />
           <div className="w-full h-0.5 bg-linear-to-r from-[#726C6C] to-transparent" />
         </div>
       </div>
 
-      {/* Scrollable Form */}
-      {/* IMPORTANT: add min-h-0 so overflow-y-auto works inside a column flex container */}
-      <div className="flex-1 px-5 pt-5 pb-32 overflow-y-auto min-h-0">
-        <form className="flex flex-col space-y-5">
-
+      {/* ---- Scrollable Form Container ---- */}
+      <div className="flex-1 px-6 pt-6 pb-20 overflow-y-auto">
+        <form
+          className="flex flex-col space-y-6 pb-10"
+          onSubmit={handleSubmit(onSubmit)}
+        >
           {/* Full Name */}
-          <div className="flex flex-col space-y-2">
-            <label className="text-sm text-gray-300">Full Name</label>
+          <div className="flex flex-col space-y-1">
+            <label className="text-text-primary text-sm">Full Name</label>
             <input
+              {...register("fullName")}
               type="text"
               placeholder="Enter Name"
-              className="w-full rounded-xl bg-[#1A1A1A] p-4 text-sm text-white border border-[#2A2A2A] focus:outline-none"
+              className="block w-full mt-2 bg-input text-text-primary placeholder-text-muted
+                rounded-2xl px-5 py-3 border-2 border-transparent
+                focus:outline-none focus:ring-2 focus:ring-brand transition"
             />
-          </div>
-
-          {/* Email */}
-          <div className="flex flex-col space-y-2">
-            <label className="text-sm text-gray-300">Email ID</label>
-            <input
-              type="email"
-              placeholder="Enter Email"
-              className="w-full rounded-xl bg-[#1A1A1A] p-4 text-sm text-white border border-[#2A2A2A] focus:outline-none"
-            />
-          </div>
-
-          {/* Phone Number */}
-          <div className="flex flex-col space-y-2">
-            <label className="text-sm text-gray-300">Phone Number</label>
-            <input
-              type="text"
-              placeholder="+91 7559061233"
-              className="w-full rounded-xl bg-[#1A1A1A] p-4 text-sm text-white border border-[#2A2A2A] focus:outline-none"
-            />
+            {errors.fullName && (
+              <p className="text-red-400 text-xs mt-1">
+                {errors.fullName.message}
+              </p>
+            )}
           </div>
 
           {/* Date of Birth */}
-          <div className="flex flex-col space-y-2">
-            <label className="text-sm text-gray-300">Date of Birth</label>
+          <div className="flex flex-col space-y-1">
+            <label className="text-text-primary text-sm">Date of Birth</label>
+
             <div className="relative">
               <input
-                type="text"
-                placeholder="DD/MM/YYYY"
-                className="w-full rounded-xl bg-[#1A1A1A] p-4 text-sm text-white border border-[#2A2A2A] focus:outline-none"
+                {...register("dob")}
+                type="date"
+                className="block w-full mt-2 bg-input text-text-primary placeholder-text-muted
+        rounded-2xl px-5 py-3 pr-3 border-2 border-transparent
+        focus:outline-none focus:ring-2 focus:ring-brand transition
+        [schema-dark]" // ensures dark mode date picker UI
               />
-              <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+
+              {/* <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary pointer-events-none" /> */}
             </div>
+
+            {errors.dob && (
+              <p className="text-red-400 text-xs mt-1">{errors.dob.message}</p>
+            )}
           </div>
 
           {/* Gender */}
-          <div className="flex flex-col space-y-2">
-            <label className="text-sm text-gray-300">Gender</label>
+          <div className="flex flex-col space-y-1">
+            <label className="text-text-primary text-sm">Gender</label>
             <div className="relative">
-              <select className="w-full rounded-xl bg-[#1A1A1A] p-4 text-sm text-white border border-[#2A2A2A] appearance-none focus:outline-none">
-                <option>Select Gender</option>
-                <option>Male</option>
-                <option>Female</option>
+              <select
+                {...register("gender")}
+                className="block w-full mt-2 bg-input text-text-primary rounded-2xl px-5 py-3 pr-12
+                border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-brand
+                appearance-none transition"
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <ChevronDown
+                className="absolute right-4 top-1/2 -translate-y-1/2
+                h-5 w-5 text-text-secondary pointer-events-none"
+              />
             </div>
+            {errors.gender && (
+              <p className="text-red-400 text-xs mt-1">
+                {errors.gender.message}
+              </p>
+            )}
           </div>
 
-          {/* add extra content for demo/scrolling if needed */}
+          {/* Save & Continue Button */}
+          <button
+            type="submit"
+            className="w-full bg-[#007BFF] text-white py-3 rounded-2xl mt-6
+              hover:bg-blue-600 transition font-medium text-base"
+          >
+            Save & Continue
+          </button>
         </form>
-      </div>
-
-      {/* Bottom Button (fixed like mock) */}
-      <div className="px-5 pb-6 sticky bottom-0 bg-[#0F0F0F]">
-        <button
-          type="button"
-          onClick={onNext}
-          className="w-full hover:cursor-pointer bg-[#1A73E8] text-white py-4 rounded-xl text-center text-base font-semibold"
-        >
-          Save & Continue
-        </button>
       </div>
     </div>
   );

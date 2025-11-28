@@ -6,6 +6,8 @@ import CoachRegistration from "./CoachRegistration";
 import CoachProfessional from "./CoachProfessional";
 import CoachUpload from "./CoachUpload";
 import CoachLocation from "./CoachLocation";
+import CoachConsent from "./CoachConsent";
+import CoachUnderReview from "./CoachUnderReview";
 
 export default function Coach() {
   const searchParams = useSearchParams();
@@ -24,12 +26,16 @@ export default function Coach() {
         <CoachRegistration onNext={() => goTo("professional")} />
       )}
       {step === "professional" && (
-        <CoachProfessional onNext={() => goTo("upload")} />
+        <CoachProfessional onNext={() => goTo("location")} />
       )}
 
-      {step === "upload" && <CoachUpload onNext={() => goTo("location")} />}
+      {step === "location" && <CoachLocation onNext={() => goTo("upload")} />}
 
-      {step === "location" && <CoachLocation />}
+      {step === "upload" && <CoachUpload onNext={() => goTo("consent")} />}
+
+      {step === "consent" && <CoachConsent />}
+
+      {step === "review" && <CoachUnderReview />}
     </div>
   );
 }
