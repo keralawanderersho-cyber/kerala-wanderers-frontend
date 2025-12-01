@@ -4,12 +4,20 @@ import { jwtDecode } from "jwt-decode";
 
 type UserRole = "player" | "coach" | "club";
 
+export type JwtPayload = {
+  userId: string;
+  email: string;
+  role: string;
+};
+
 export function middleware(request: NextRequest) {
   const accessToken = request.cookies.get("accessToken")?.value;
+  const profileCompleted = request.cookies.get("profileCompleted")?.value;
   const { pathname } = request.nextUrl;
 
   const publicPages = ["/", "/signin", "/signup", "/onboarding", "/role", "/forgot-password", "/new-password", "/otp"];
   const protectedPages = ["/registration", "/home"];
+
   const ROLE_ACCESS = {
     player: ["/registration", "/home"],
     coach: ["/registration", "/home"],
@@ -18,14 +26,20 @@ export function middleware(request: NextRequest) {
 
   // ------------ 1. PUBLIC PAGES ------------
   if (publicPages.includes(pathname)) {
-    // If logged-in user tries to access a public page like /signin → redirect to registration
     if (accessToken) {
-      return NextResponse.redirect(new URL("/registration", request.url));
+      // If token exists, but profile is NOT completed → redirect to registration
+      if (profileCompleted === "false" || profileCompleted === undefined) {
+        return NextResponse.redirect(new URL("/registration", request.url));
+      }
+
+      // If profile is completed → go to home
+      return NextResponse.redirect(new URL("/home", request.url));
     }
+
     return NextResponse.next();
   }
 
-  // ------------ 2. PROTECTED PAGES REQUIRE TOKEN ------------
+  // ------------ 2. PROTECTED PAGES NEED TOKEN ------------
   const isProtected = protectedPages.some((route) =>
     pathname.startsWith(route)
   );
@@ -34,34 +48,40 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/signin", request.url));
   }
 
-  // 3. If token exists, decode it so we can forward the role
+  // ⭐ ------------ 3. PROFILE COMPLETION CHECK ------------
   if (accessToken) {
-    let decoded: any = null;
+    // If user goes to ANY protected route except /registration
+    const isOnRegistration = pathname.startsWith("/registration");
+
+    if ((profileCompleted === "false" || profileCompleted === undefined) && !isOnRegistration) {
+      return NextResponse.redirect(new URL("/registration", request.url));
+    }
+
+    if (profileCompleted === "true" && pathname.startsWith("/registration")) {
+      // Prevent completed users from going back to registration
+      return NextResponse.redirect(new URL("/home", request.url));
+    }
+  }
+
+  // ------------ 4. DECODE TOKEN FOR ROLE CHECK ------------
+  if (accessToken) {
+    let decoded: JwtPayload | null = null;
 
     try {
       decoded = jwtDecode(accessToken);
-    } catch (err) {
-      console.error("Invalid Token");
+    } catch {
       return NextResponse.redirect(new URL("/signin", request.url));
     }
 
     const userRole = decoded?.role as UserRole | undefined;
 
-    // ------------ 4. ROLE-BASED ACCESS CHECK ------------
-    let allowedRoutes: string[] = [];
-
-    if (userRole && ROLE_ACCESS[userRole]) {
-      allowedRoutes = ROLE_ACCESS[userRole];
-    }
+    const allowedRoutes = userRole ? ROLE_ACCESS[userRole] : [];
 
     const isAllowed = allowedRoutes.some((route) => pathname.startsWith(route));
-
     if (!isAllowed) {
-      // User is authenticated but not allowed → block or redirect
       return NextResponse.redirect(new URL("/registration", request.url));
     }
 
-    // ------------ 5. FORWARD ROLE TO PAGE ------------
     const response = NextResponse.next();
     response.headers.set("x-user-role", userRole ?? "");
     return response;
@@ -75,12 +95,12 @@ export const config = {
     "/",
     "/signin",
     "/signup",
-    "/onboarding", 
+    "/onboarding",
     "/role",
     "/registration",
     "/forgot-password",
-    "/new-password", 
+    "/new-password",
     "/otp",
-    "/home"
+    "/home/:path*"
   ],
 };

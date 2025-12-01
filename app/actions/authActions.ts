@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 
 const BASE_URL = process.env.BASE_URL;
@@ -23,15 +24,14 @@ export async function signUpUser(data: {
       role: data.role,
     };
 
-    const res = await fetch(`${BASE_URL}/auth/register`, {
+    const res = await fetchWithAuth(`${BASE_URL}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      requireAuth: false
     });
 
     const json = await res.json();
-
-    console.log(json, "gaaaaaaaaaaaaaa")
 
     if (!res.ok) {
       return {
@@ -61,10 +61,11 @@ export async function verifyEmailOtp(data: { email: string; otp: string }) {
 
     console.log(payload, "checking otp")
 
-    const res = await fetch(`${BASE_URL}/auth/verify-email`, {
+    const res = await fetchWithAuth(`${BASE_URL}/auth/verify-email`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      requireAuth: false
     });
 
     const json = await res.json();
@@ -98,18 +99,17 @@ export async function signInUser(data: {
       password: data.password,
     };
 
-    const res = await fetch(`${BASE_URL}/auth/login`, {
+    const res = await fetchWithAuth(`${BASE_URL}/auth/login`, {
       method: "POST",
       headers: { 
         "Content-Type": "application/json",
         "Accept": "application/json"
       },
       body: JSON.stringify(payload),
+      requireAuth: false
     });
 
     const json = await res.json();
-
-    console.log(json, "this is singin data")
 
     if (!res.ok) {
       return {
@@ -119,13 +119,23 @@ export async function signInUser(data: {
       };
     }
 
-    // Store token in HTTP-only cookie (more secure)
     const cookieStore = await cookies();
+
+    // Store token in HTTP-only cookie (secure)
     cookieStore.set("accessToken", json.data.accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24 * 7,
+      path: "/",
+    });
+
+    // Store profileCompleted as normal cookie (accessible on client)
+    cookieStore.set("profileCompleted", JSON.stringify(json.data.profileCompleted), {
+      httpOnly: false,   // <-- visible to client
+      secure: false,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 7,
       path: "/",
     });
 
@@ -145,16 +155,18 @@ export async function signInUser(data: {
   }
 }
 
+
 // Forgot pw server action
 export async function forgotPassword(identifier: string) {
   try {
-    const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
+    const res = await fetchWithAuth(`${BASE_URL}/auth/forgot-password`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json",
+        "Accept": "application/json",
       },
       body: JSON.stringify({ identifier }),
+      requireAuth: false
     });
 
     const json = await res.json();
@@ -187,16 +199,17 @@ export async function verifyUserForPasswordReset(data: {
   otp: string;
 }) {
   try {
-    const res = await fetch(`${BASE_URL}/auth/verify-user`, {
+    const res = await fetchWithAuth(`${BASE_URL}/auth/verify-user`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json",
+        "Accept": "application/json",
       },
       body: JSON.stringify({
         identifier: data.identifier,
         otp: data.otp,
       }),
+      requireAuth: false
     });
 
     const json = await res.json();
@@ -230,16 +243,17 @@ export async function resetPassword(data: {
   newPassword: string;
 }) {
   try {
-    const res = await fetch(`${BASE_URL}/auth/reset-password`, {
+    const res = await fetchWithAuth(`${BASE_URL}/auth/reset-password`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json",
+        "Accept": "application/json",
       },
       body: JSON.stringify({
         token: data.token,
         newPassword: data.newPassword,
       }),
+      requireAuth: false
     });
 
     const json = await res.json();
@@ -269,16 +283,17 @@ export async function resetPassword(data: {
 
 export async function resendOtp(data: { identifier: string; type: string }) {
   try {
-    const res = await fetch(`${BASE_URL}/auth/resend-otp`, {
+    const res = await fetchWithAuth(`${BASE_URL}/auth/resend-otp`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json",
+        "Accept": "application/json",
       },
       body: JSON.stringify({
         identifier: data.identifier,
         type: data.type,
       }),
+      requireAuth: false
     });
 
     const json = await res.json();

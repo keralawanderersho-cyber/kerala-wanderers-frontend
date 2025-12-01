@@ -3,14 +3,12 @@ export type FootDominance = "left" | "right" | "both"
 
 export type PlayerProfileInput = {
   fullName: string;
-//   age: number;
-  dateOfBirth: string; // YYYY-MM-DD
+  dateOfBirth: string;
   gender: string;
   position: PlayerPosition;
   footDominance: FootDominance;
   bodyType: string;
   height: number;
-//   clubId: string;
 };
 
 export type PlayerProfileResponse = {
