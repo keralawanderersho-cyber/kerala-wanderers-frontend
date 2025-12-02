@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Users, FileText, Settings } from "lucide-react";
+import { Home, FileText, Volleyball, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,7 +9,7 @@ const BottomNav = () => {
 
   const navItems = [
     { label: "Home", icon: Home, href: "/home" },
-    { label: "Clubs", icon: Users, href: "/clubs" },
+    { label: "Sessions", icon: Volleyball, href: "/sessions" },
     { label: "Reports", icon: FileText, href: "/reports" },
     { label: "Settings", icon: Settings, href: "/settings" },
   ];

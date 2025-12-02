@@ -13,6 +13,14 @@ const RequestList = async () => {
   const res = await fetchMyJoinRequests();
   const requests: RequestItem[] = res?.data?.requests || [];
 
+  if (!requests.length) {
+    return (
+      <div className="mt-26 pb-24 text-center text-gray-500">
+        No join requests found
+      </div>
+    );
+  }
+
   return (
     <div className="mt-6 space-y-3 pb-24">
       {requests.map((item: RequestItem, index) => (

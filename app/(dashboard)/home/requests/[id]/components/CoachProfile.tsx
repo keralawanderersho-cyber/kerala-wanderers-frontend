@@ -84,7 +84,7 @@ export default async function CoachProfile({ id }: { id: string }) {
             {/* Preferred Age Groups */}
             <div>
               <p className="text-text-secondary text-[14px]">Preferred Age Group</p>
-              <div className="flex flex-wrap gap-2 mt-1">
+              {/* <div className="flex flex-wrap gap-2 mt-1">
                 {coach.preferredAgeGroup.map((age, idx) => (
                   <span
                     key={idx}
@@ -98,7 +98,7 @@ export default async function CoachProfile({ id }: { id: string }) {
                     {age}
                   </span>
                 ))}
-              </div>
+              </div> */}
             </div>
 
             {/* Club ID */}
@@ -169,7 +169,7 @@ export default async function CoachProfile({ id }: { id: string }) {
             <div>
               <p className="text-text-secondary text-[14px] mb-2">Certificates</p>
               <div className="space-y-2">
-                {coach.certificatesUrl.map((cert, idx) => (
+                {/* {coach.certificatesUrl.map((cert, idx) => (
                   <div
                     key={idx}
                     className="
@@ -191,7 +191,7 @@ export default async function CoachProfile({ id }: { id: string }) {
                       View
                     </a>
                   </div>
-                ))}
+                ))} */}
               </div>
             </div>
 

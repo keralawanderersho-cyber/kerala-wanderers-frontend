@@ -17,6 +17,8 @@ export async function fetchMyJoinRequests() {
       }
     );
 
+    console.log(response, "hahahahaha......")
+
     if (!response.ok) {
       return {
         success: false,
@@ -120,35 +122,82 @@ export async function requestToJoinClub(clubId: string) {
   }
 }
 
-export async function fetchPlayerJoinRequests() {
+export interface PlayerJoinRequest {
+  requestId: string;
+  playerId: string;
+  fullName: string;
+  profilePictureUrl: string | null;
+  requestedAt: string; // ISO date
+}
+
+export interface PlayerJoinRequestResponse {
+  success: boolean;
+  status: number;
+  message: string;
+  data: PlayerJoinRequest[] | null;
+  offset?: number;
+  limit?: number;
+  hasMore?: boolean;
+}
+
+
+export async function fetchPlayerJoinRequests(
+  offset: number = 1,
+  limit: number = 20
+): Promise<PlayerJoinRequestResponse> {
   try {
-    const res = await fetchWithAuth(`${BASE_URL}/request/join/player`, {
+    // Validate pagination according API docs
+    offset = Math.max(1, Number(offset) || 1);
+    limit = Math.max(1, Number(limit) || 20);
+
+    const url = `${BASE_URL}/request/join/player?offset=${offset}&limit=${limit}`;
+
+    const res = await fetchWithAuth(url, {
       method: "GET",
-      headers: {
-        Accept: "application/json",
-      },
+      headers: { Accept: "application/json" },
       cache: "no-store",
     });
 
+    console.log("Player Join Request Response:", res);
+
     if (!res.ok) {
+      const errorMessage = `Failed to fetch player join requests: ${res.status}`;
+
+      let serverMessage = "";
+      try {
+        const errData = await res.json();
+        serverMessage = errData?.message || "";
+      } catch {}
+
       return {
         success: false,
         status: res.status,
-        message: "Failed to fetch player join requests",
+        message: serverMessage || errorMessage,
         data: null,
       };
     }
 
-    const data = await res.json();
+    // Parse JSON safely
+    let data;
+    try {
+      data = await res.json();
+    } catch (err) {
+      return {
+        success: false,
+        status: 500,
+        message: "Invalid JSON format received from server",
+        data: null,
+      };
+    }
 
     return {
-      success: data.success ?? true,
+      success: data?.success ?? true,
       status: 200,
-      message: data.message || "Player join requests fetched successfully",
-      data: data.requests || [],
-      offset: data.offset,
-      limit: data.limit,
-      hasMore: data.hasMore,
+      message: data?.message || "Player join requests fetched successfully",
+      data: data?.requests || [],
+      offset: data?.offset ?? offset,
+      limit: data?.limit ?? limit,
+      hasMore: data?.hasMore ?? false,
     };
   } catch (error) {
     console.error("Error fetching player join requests:", error);
@@ -162,37 +211,86 @@ export async function fetchPlayerJoinRequests() {
   }
 }
 
-export async function fetchCoachJoinRequests() {
+
+
+export interface CoachJoinRequest {
+  requestId: string;
+  coachId: string;
+  fullName: string;
+  profilePictureUrl: string | null;
+  requestedAt: string; // ISO date string
+}
+
+export interface CoachJoinRequestResponse {
+  success: boolean;
+  status: number;
+  message: string;
+  data: CoachJoinRequest[] | null;
+  offset?: number;
+  limit?: number;
+  hasMore?: boolean;
+}
+
+export async function fetchCoachJoinRequests(
+  offset: number = 1,
+  limit: number = 20
+): Promise<CoachJoinRequestResponse> {
   try {
-    const res = await fetchWithAuth(`${BASE_URL}/request/join/coach`, {
+    // Enforce API rules: offset >= 1, limit >= 1
+    offset = Math.max(1, Number(offset) || 1);
+    limit = Math.max(1, Number(limit) || 20);
+
+    const url = `${BASE_URL}/request/join/coach?offset=${offset}&limit=${limit}`;
+
+    const res = await fetchWithAuth(url, {
       method: "GET",
-      headers: {
-        Accept: "application/json",
-      },
+      headers: { Accept: "application/json" },
       cache: "no-store",
     });
 
-    console.log(res, "ressssss/..........");
+    console.log("Coach Join Request Response:", res);
 
+    // If server returns 4xx or 5xx
     if (!res.ok) {
+      let serverMessage = "";
+
+      // Try to read backend error message safely
+      try {
+        const errData = await res.json();
+        serverMessage = errData?.message || "";
+      } catch {}
+
       return {
         success: false,
         status: res.status,
-        message: "Failed to fetch coach join requests",
+        message:
+          serverMessage ||
+          `Failed to fetch coach join requests (status ${res.status})`,
         data: null,
       };
     }
 
-    const data = await res.json();
+    // Parse JSON safely
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      return {
+        success: false,
+        status: 500,
+        message: "Invalid JSON format received from server",
+        data: null,
+      };
+    }
 
     return {
-      success: data.success ?? true,
+      success: data?.success ?? true,
       status: 200,
-      message: data.message || "Coach join requests fetched successfully",
-      data: data.requests || [],
-      offset: data.offset,
-      limit: data.limit,
-      hasMore: data.hasMore,
+      message: data?.message || "Coach join requests fetched successfully",
+      data: data?.requests || [],
+      offset: data?.offset ?? offset,
+      limit: data?.limit ?? limit,
+      hasMore: data?.hasMore ?? false,
     };
   } catch (error) {
     console.error("Error fetching coach join requests:", error);
@@ -205,3 +303,4 @@ export async function fetchCoachJoinRequests() {
     };
   }
 }
+

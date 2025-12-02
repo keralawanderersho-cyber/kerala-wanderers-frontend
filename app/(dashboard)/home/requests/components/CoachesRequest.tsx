@@ -30,9 +30,9 @@ export default async function CoachesRequest() {
           key={request.requestId}
           requestId={request.requestId}
           fullName={request.fullName}
-          profilePictureUrl={request.profilePictureUrl}
+          profilePictureUrl={request.profilePictureUrl as string}
           requestedAt={request.requestedAt}
-          userId={request.playerId}
+          userId={request.coachId}
           userType="player"
         />
       ))}

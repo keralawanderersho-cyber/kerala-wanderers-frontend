@@ -46,6 +46,8 @@ export async function createPlayerProfile(
   try {
     const cookieStore = await cookies();
 
+    console.log("player profile data", data)
+
     const res = await fetchWithAuth(`${BASE_URL}/profile/player`, {
       method: "POST",
       headers: {

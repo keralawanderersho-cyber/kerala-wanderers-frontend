@@ -28,7 +28,7 @@ export default async function PlayersRequest() {
           key={request.requestId}
           requestId={request.requestId}
           fullName={request.fullName}
-          profilePictureUrl={request.profilePictureUrl}
+          profilePictureUrl={request.profilePictureUrl as string}
           requestedAt={request.requestedAt}
           userId={request.playerId}
           userType="player"

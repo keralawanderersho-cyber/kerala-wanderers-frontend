@@ -9,10 +9,10 @@ interface SearchListProps {
 }
 
 export default function SearchList({ search }: SearchListProps) {
-  const [clubs, setClubs] = useState<any[]>([]);
+  const [clubs, setClubs] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  console.log(search, "kakakakakak.")
+  console.log(search, "kakakakakak.");
   useEffect(() => {
     async function fetchData() {
       if (!search || search.trim().length === 0) {
@@ -24,7 +24,7 @@ export default function SearchList({ search }: SearchListProps) {
 
       const res = await searchClubs(search);
 
-      console.log(res, "search ress")
+      console.log(res, "search ress");
 
       if (res.success) {
         setClubs(res.data.results ?? []);
@@ -40,9 +40,10 @@ export default function SearchList({ search }: SearchListProps) {
 
   return (
     <div className="mt-6 space-y-3 pb-24 bg-yellow-300">
-
       {/* Loader */}
-      {loading && <p className="text-center text-sm text-gray-400">Searching...</p>}
+      {loading && (
+        <p className="text-center text-sm text-gray-400">Searching...</p>
+      )}
 
       {/* No results */}
       {!loading && clubs.length === 0 && search.length > 0 && (
