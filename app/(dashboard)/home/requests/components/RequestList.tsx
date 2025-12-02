@@ -11,7 +11,8 @@ interface RequestItem {
 
 const RequestList = async () => {
   const res = await fetchMyJoinRequests();
-  const requests: RequestItem[] = res?.data?.requests || [];
+  console.log(res, "javvvv")
+  const requests: RequestItem[] = res?.data?.data?.requests || [];
 
   if (!requests.length) {
     return (
@@ -24,7 +25,7 @@ const RequestList = async () => {
   return (
     <div className="mt-6 space-y-3 pb-24">
       {requests.map((item: RequestItem, index) => (
-        <ClubCard item={item} key={index} />
+        <ClubCard item={item} dataType="request" key={index} />
       ))}
     </div>
   );

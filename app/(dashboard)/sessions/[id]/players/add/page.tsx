@@ -1,8 +1,9 @@
 "use client";
 
-import BackButtonNav from "@/components/ui/BackButtonNav";
-import { ArrowLeft, Search, SlidersHorizontal, Check } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { useState } from "react";
+import Image from "next/image";
+import BackButtonNav from "@/components/ui/BackButtonNav";
 
 export default function SelectPlayers() {
   const players = Array(8).fill({
@@ -19,13 +20,14 @@ export default function SelectPlayers() {
     setSelected((prev) => ({ ...prev, [i]: !prev[i] }));
 
   return (
-    <div className="min-h-screen bg-background text-primary pb-28">
+    <div className="min-h-screen bg-background text-primary relative max-w-md mx-auto">
       {/* Header */}
       <BackButtonNav />
 
-      <div className="px-5 pt-2">
+      {/* Scrollable Content */}
+      <div className="px-5 overflow-y-auto max-h-[calc(100vh-180px)] py-4">
         {/* Grid */}
-        <div className="grid grid-cols-2 gap-4 mt-6 pb-20">
+        <div className="grid grid-cols-2 gap-4">
           {players.map((p, index) => (
             <div
               key={index}
@@ -33,8 +35,14 @@ export default function SelectPlayers() {
               className="bg-surface border border-border rounded-xl overflow-hidden relative cursor-pointer"
             >
               {/* Player Image */}
-              <div className="relative">
-                <img src={p.img} className="w-full h-40 object-cover" />
+              <div className="relative h-40">
+                <Image 
+                  src={p.img} 
+                  alt={p.name}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                />
 
                 {/* Checkbox badge */}
                 <div
@@ -60,8 +68,10 @@ export default function SelectPlayers() {
             </div>
           ))}
         </div>
+      </div>
 
-        {/* Bottom Button */}
+      {/* Fixed Bottom Button */}
+      <div className="absolute bottom-0 left-0 right-0 px-5 py-4 bg-background">
         <button className="w-full bg-brand hover:bg-brand-hover text-white rounded-2xl py-4 text-base font-medium">
           Add Players
         </button>

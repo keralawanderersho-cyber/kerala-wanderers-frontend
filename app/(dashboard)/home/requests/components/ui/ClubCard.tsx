@@ -34,7 +34,13 @@ const getStatusColor = (status: string): string => {
   }
 };
 
-const ClubCard = ({ item }: { item: RequestItem }) => {
+const ClubCard = ({
+  item,
+  dataType,
+}: {
+  item: RequestItem;
+  dataType: "request" | "search";
+}) => {
   return (
     <Link
       href={`/home/requests/${item.clubId}`}
@@ -55,16 +61,21 @@ const ClubCard = ({ item }: { item: RequestItem }) => {
       {/* Text Details */}
       <div className="flex-1">
         <p className="font-semibold text-[15px]">{item.clubName}</p>
-        <p className="text-[11px] text-text-secondary mt-0.5">
-          Requested on: {formatDate(item.requestedAt)}
-        </p>
-        <p
-          className={`text-[12px] mt-1 font-medium ${getStatusColor(
-            item.status
-          )}`}
-        >
-          {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-        </p>
+
+        {dataType === "request" && (
+          <>
+            <p className="text-[11px] text-text-secondary mt-0.5">
+              Requested on: {formatDate(item.requestedAt)}
+            </p>
+            <p
+              className={`text-[12px] mt-1 font-medium ${getStatusColor(
+                item.status
+              )}`}
+            >
+              {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+            </p>
+          </>
+        )}
       </div>
     </Link>
   );

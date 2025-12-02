@@ -173,12 +173,13 @@ export async function viewClubProfile(clubId: string) {
     }
 
     const data = await res.json();
+    console.log(data, "jaaaaaaaaaaa")
 
     return {
       success: true,
       status: 200,
       message: data.message || "Club profile fetched successfully",
-      data: data.club,
+      data: data.data,
     };
   } catch (error) {
     console.error("Error fetching club profile:", error);

@@ -42,8 +42,6 @@ export default function CoachConsent() {
         yearsOfExperience: Number(professional.yearsOfExperience),
         preferredAgeGroup: professional.preferredAgeGroups, // array
 
-        clubId: "asdfsadfasdfhasjdfhadsjkf",
-
         state: location.state,
         district: location.district,
         city: location.city,

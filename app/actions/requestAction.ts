@@ -57,8 +57,6 @@ export async function searchClubs(query: string = "", offset = 1, limit = 20) {
       },
     });
 
-    console.log(response, "giiiiiiiiiiiiiii");
-
     if (!response.ok) {
       return {
         success: false,
@@ -181,6 +179,7 @@ export async function fetchPlayerJoinRequests(
     let data;
     try {
       data = await res.json();
+      console.log(data, "shoouuuiii")
     } catch (err) {
       return {
         success: false,
@@ -248,8 +247,6 @@ export async function fetchCoachJoinRequests(
       cache: "no-store",
     });
 
-    console.log("Coach Join Request Response:", res);
-
     // If server returns 4xx or 5xx
     if (!res.ok) {
       let serverMessage = "";
@@ -274,6 +271,7 @@ export async function fetchCoachJoinRequests(
     let data;
     try {
       data = await res.json();
+      console.log("Coach Join Request Response:", data);
     } catch {
       return {
         success: false,

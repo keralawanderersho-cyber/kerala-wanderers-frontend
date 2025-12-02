@@ -3,25 +3,26 @@ import UserRequestProfile from "./components/UserRequestProfile";
 import { headers } from "next/headers";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export default async function RequestProfile({ params }: PageProps) {
   const headerList = await headers();
   const userType = headerList.get("x-user-role");
 
-  const requestId = params.id;
+  // Await params before accessing its properties
+  const { id } = await params;
 
   return (
     <div>
       {userType === "player" ? (
-        <ClubRequestProfile id={requestId} />
+        <ClubRequestProfile id={id} />
       ) : userType === "coach" ? (
-        <ClubRequestProfile id={requestId} />
+        <ClubRequestProfile id={id} />
       ) : userType === "club" ? (
-        <UserRequestProfile id={requestId} />
+        <UserRequestProfile id={id} />
       ) : (
         <></>
       )}

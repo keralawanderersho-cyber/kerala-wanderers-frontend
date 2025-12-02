@@ -26,6 +26,8 @@ export default async function ClubRequestProfile({ id }: { id: string }) {
   // Call the function with the id
   const clubData = await viewClubProfile(id);
 
+  console.log(clubData, "this is the club profile data...")
+
   // Handle error state
   if (!clubData.success || !clubData.data) {
     return (

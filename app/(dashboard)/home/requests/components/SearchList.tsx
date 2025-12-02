@@ -12,7 +12,7 @@ export default function SearchList({ search }: SearchListProps) {
   const [clubs, setClubs] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  console.log(search, "kakakakakak.");
+  console.log(clubs, "kakakakakak.");
   useEffect(() => {
     async function fetchData() {
       if (!search || search.trim().length === 0) {
@@ -24,10 +24,10 @@ export default function SearchList({ search }: SearchListProps) {
 
       const res = await searchClubs(search);
 
-      console.log(res, "search ress");
+      console.log(res.data.data.results, "search ress");
 
       if (res.success) {
-        setClubs(res.data.results ?? []);
+        setClubs(res.data.data.results ?? []);
       } else {
         setClubs([]);
       }
@@ -52,7 +52,7 @@ export default function SearchList({ search }: SearchListProps) {
 
       {/* Results */}
       {clubs.map((item, i) => (
-        <ClubCard key={i} item={item} />
+        <ClubCard key={i} dataType="search" item={item} />
       ))}
     </div>
   );

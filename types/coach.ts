@@ -5,7 +5,6 @@ export type CoachProfileInput = {
   certificationLevel: string;
   yearsOfExperience: number;
   preferredAgeGroup: string[];
-  clubId: string;
   state: string;
   district: string;
   city: string;

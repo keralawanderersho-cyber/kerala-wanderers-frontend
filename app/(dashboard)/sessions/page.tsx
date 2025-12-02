@@ -75,7 +75,7 @@ export default function Sessions() {
       </div>
 
       {/* Floating Action Button */}
-      <button className="fixed bottom-24 right-6 bg-brand hover:bg-brand-hover text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg">
+      <button className="fixed bottom-24 right-6 lg:right-150 bg-brand hover:bg-brand-hover text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg">
         <Plus size={30} />
       </button>
 
